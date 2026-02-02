@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tienda VIP | Cuba</title>
+    
+    <script>
+        (function() {
+            const script = document.createElement('script');
+            script.src = "config.js?v=" + new Date().getTime();
+            document.head.appendChild(script);
+        })();
+    </script>
+
+    <style>
+        :root { --primary: #008000; --secondary: #ff8c00; --dark: #333; --light: #f4f4f4; --purple: #8e44ad; --gold: #f1c40f; --whatsapp: #25D366; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--light); margin: 0; padding-bottom: 100px; overflow-x: hidden; color: #333; }
+        
+        .marquee-container { background: var(--gold); color: #000; padding: 10px 0; font-size: 13px; font-weight: bold; overflow: hidden; white-space: nowrap; position: relative; z-index: 2000; border-bottom: 2px solid #e67e22; }
+        .marquee-text { display: inline-block; animation: scroll 25s linear infinite; padding-left: 100%; }
+        @keyframes scroll { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
+
+        #btn-zonas { position: fixed; top: 120px; left: 0; background: var(--dark); color: white; padding: 12px 18px; border-radius: 0 20px 20px 0; z-index: 2500; font-size: 12px; cursor: pointer; font-weight: bold; box-shadow: 4px 0 10px rgba(0,0,0,0.2); }
+        #side-menu { position: fixed; top: 0; left: -320px; width: 300px; height: 100%; background: white; z-index: 4000; transition: 0.4s; padding: 30px; box-sizing: border-box; }
+        #side-menu.active { left: 0; box-shadow: 10px 0 30px rgba(0,0,0,0.3); }
+        
+        header { text-align: center; padding: 15px; background: white; }
+        .img-container { width: 100%; height: 180px; background: #f0f0f0; border-radius: 15px; overflow: hidden; display: flex; align-items: center; justify-content: center; border: 1px solid #eee; cursor: zoom-in; }
+        .img-container img { width: 100%; height: 100%; object-fit: cover; display: none; }
+
+        .currency-box { display: flex; justify-content: center; gap: 12px; margin: 20px 15px; }
+        .currency-btn { flex: 1; border: 2px solid var(--primary); background: white; padding: 12px; border-radius: 30px; cursor: pointer; font-weight: bold; color: var(--primary); transition: 0.3s; }
+        .currency-btn.selected { background: var(--primary); color: white; }
+
+        .tabs { display: flex; background: white; border-bottom: 1px solid #ddd; position: sticky; top: 0; z-index: 1500; }
+        .tab { flex: 1; border: none; background: none; padding: 18px; font-weight: bold; color: #95a5a6; cursor: pointer; }
+        .tab.active { color: var(--primary); border-bottom: 4px solid var(--primary); }
+
+        .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; padding: 15px; }
+        .card { background: white; padding: 15px; border-radius: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); text-align: center; border: 1px solid #f0f0f0; position: relative; }
+        
+        .id-badge { position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,0.7); color: white; padding: 2px 8px; border-radius: 8px; font-size: 10px; font-weight: bold; z-index: 10; pointer-events: none; }
+
+        #cart-float { position: fixed; bottom: 30px; right: 20px; background: var(--secondary); color: white; padding: 16px 28px; border-radius: 50px; z-index: 1000; cursor: pointer; font-weight: 900; box-shadow: 0 8px 20px rgba(255,140,0,0.4); font-size: 18px; }
+        #wheel-float { position: fixed; right: 0; top: 45%; background: var(--purple); color: white; padding: 22px 12px; border-radius: 20px 0 0 20px; cursor: pointer; writing-mode: vertical-rl; z-index: 999; font-weight: bold; display: none; }
+
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 5000; backdrop-filter: blur(8px); }
+        .modal-content { background: white; width: 90%; max-width: 400px; margin: 15% auto; padding: 30px; border-radius: 30px; text-align: center; position: relative; animation: slideUp 0.4s ease; }
+        @keyframes slideUp { from { transform: translateY(100px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        .btn-main { background: var(--primary); color: white; border: none; width: 100%; padding: 16px; border-radius: 15px; font-weight: bold; cursor: pointer; margin-top: 10px; font-size: 16px; }
+        .input-group { width: 100%; padding: 15px; margin-bottom: 12px; border: 1px solid #eee; border-radius: 12px; box-sizing: border-box; font-size: 15px; background: #f9f9f9; }
+        
+        .gallery-thumbs { display: flex; justify-content: center; gap: 10px; margin-top: 15px; }
+        .thumb { width: 55px; height: 55px; border-radius: 10px; border: 2px solid #ddd; cursor: pointer; object-fit: cover; }
+        .thumb.active { border-color: var(--primary); transform: scale(1.1); }
+
+        .spinning { animation: rotate 0.8s linear infinite; }
+        @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #f0f0f0; }
+    </style>
+</head>
+<body>
+
+<div class="marquee-container"><div class="marquee-text" id="top-marquee"></div></div>
+
+<div id="btn-zonas" onclick="toggleMenu()">📍 ENTREGAS</div>
+
+<div id="side-menu">
+    <h2 style="margin-top:0;">Zonas de Entrega</h2>
+    <ul id="lista-zonas" style="list-style: none; padding: 0; line-height: 2.5; font-weight: bold; color: #666;"></ul>
+    <hr>
+    <a id="wa-group-link" href="#" target="_blank" style="text-decoration:none; color:white; background:var(--whatsapp); display:block; padding:15px; border-radius:15px; font-weight:bold; text-align:center;">
+        💬 Grupo de WhatsApp
+    </a>
+    <button class="btn-main" onclick="toggleMenu()" style="background:var(--dark); margin-top:30px;">CERRAR</button>
+</div>
+
+<header><div class="img-container"><img id="promo-img" onload="this.style.display='block'"></div></header>
+
+<div class="currency-box">
+    <button class="currency-btn selected" id="m-CUP" onclick="setMoneda('CUP')">PAGAR EN CUP</button>
+    <button class="currency-btn" id="m-USD" onclick="setMoneda('USD')">PAGAR EN USD</button>
+</div>
+
+<div class="tabs">
+    <button class="tab active" id="tab-Alimentos" onclick="changeCat('Alimentos')">ALIMENTOS</button>
+    <button class="tab" id="tab-Otros" onclick="changeCat('Otros')">OTROS</button>
+</div>
+
+<div id="grid" class="grid"></div>
+
+<div id="wheel-float" onclick="openWheel()">🎁 RIFA DIARIA</div>
+<div id="cart-float" onclick="openCart()">🛒 <span id="cart-total-float">0.00</span></div>
+
+<div id="modal-cart" class="modal">
+    <div class="modal-content">
+        <h3>🛒 Mi Carrito</h3>
+        <div id="cart-list" style="text-align: left; max-height: 250px; overflow-y: auto; margin-bottom: 20px;"></div>
+        <div style="background: #fff8f0; padding: 12px; border-radius: 12px; margin-bottom: 15px;">
+            <label style="cursor: pointer; font-weight: bold; font-size: 14px;">
+                <input type="checkbox" id="check-domicilio" onchange="updateCartUI()"> ¿Añadir Domicilio? (+<span id="dom-cost"></span>)
+            </label>
+        </div>
+        <div style="font-size: 24px; font-weight: 900;">TOTAL: <span id="cart-final"></span> <span class="cur-lbl"></span></div>
+        <button class="btn-main" onclick="openCheckout('order')">COMPRAR AHORA</button>
+        <button class="btn-main" onclick="closeModal('modal-cart')" style="background:#ddd; color:#666;">VOLVER</button>
+    </div>
+</div>
+
+<div id="modal-checkout" class="modal">
+    <div class="modal-content">
+        <h3 id="checkout-title">Datos de Envío</h3>
+        <input type="text" id="f-name" class="input-group" placeholder="Tu nombre">
+        <input type="tel" id="f-tel" class="input-group" placeholder="Tu teléfono">
+        <textarea id="f-dir" class="input-group" placeholder="Dirección exacta" style="height: 80px;"></textarea>
+        
+        <div id="date-group">
+            <label style="display:block; text-align:left; font-size:12px; font-weight:bold; margin-bottom:5px;">Fecha de entrega:</label>
+            <input type="date" id="f-date" class="input-group">
+        </div>
+
+        <button class="btn-main" onclick="sendFinal()" style="background: var(--whatsapp)">🚀 ENVIAR PEDIDO</button>
+        <button class="btn-main" onclick="closeModal('modal-checkout')" style="background:#ddd; color:#666;">CANCELAR</button>
+    </div>
+</div>
+
+<div id="modal-img-zoom" class="modal">
+    <div class="modal-content" style="background: transparent; box-shadow: none; padding:0;">
+        <img id="img-zoomed" src="" style="width: 100%; border-radius: 20px; background: white;">
+        <div class="gallery-thumbs" id="zoom-gallery"></div>
+        <button class="btn-main" onclick="closeModal('modal-img-zoom')" style="width: 50px; height: 50px; border-radius: 50%; margin-top: 20px;">✕</button>
+    </div>
+</div>
+
+<div id="modal-wheel" class="modal">
+    <div class="modal-content">
+        <h2 style="color: var(--purple)">🎰 Rifa VIP</h2>
+        <img src="https://cdn-icons-png.flaticon.com/512/3233/3233853.png" id="wheel-img" style="width: 140px; margin: 20px auto; display: block;">
+        <button class="btn-main" id="btn-spin" onclick="spinWheel()">¡GIRAR!</button>
+        <button class="btn-main" onclick="closeModal('modal-wheel')" style="background: #aaa;">CERRAR</button>
+    </div>
+</div>
+
+<div id="modal-winner" class="modal">
+    <div class="modal-content" style="border: 5px solid var(--gold);">
+        <h1 style="color: #f39c12;">¡GANASTE! 🏆</h1>
+        <div id="win-prize-name" style="background: var(--gold); padding: 15px; border-radius: 15px; font-weight: 900; margin: 15px 0;"></div>
+        <div id="win-code-display" style="font-size: 14px; margin-bottom: 15px; color: #666; font-weight: bold; border: 2px dashed var(--gold); padding: 10px; border-radius: 10px;">
+            CÓDIGO: <span id="win-code-text" style="color: var(--dark)"></span>
+        </div>
+        <button class="btn-main" onclick="openCheckout('winner')" style="background: #e67e22;">REGISTRAR PREMIO</button>
+    </div>
+</div>
+
+<script>
+    let cart = [];
+    let moneda = 'CUP';
+    let cat = 'Alimentos';
+    let flowType = 'order';
+
+    function getTodayString() {
+        const d = new Date();
+        const year = d.getFullYear();
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    }
+
+    function initApp() {
+        if (typeof CONFIG === 'undefined') {
+            setTimeout(initApp, 100);
+            return;
+        }
+        document.getElementById('promo-img').src = fixImgUrl(CONFIG.imgPromocional);
+        document.getElementById('top-marquee').innerText = CONFIG.textoMovil;
+        document.getElementById('wa-group-link').href = CONFIG.whatsapp.grupoOficial;
+        
+        const list = document.getElementById('lista-zonas');
+        list.innerHTML = '';
+        CONFIG.zonasEntrega.forEach(z => list.innerHTML += `<li>${z}</li>`);
+        
+        const hoy = getTodayString();
+        // Solo muestra el botón si la fecha visible en el config coincide con la fecha real de hoy
+        if(CONFIG.ruleta.activa && CONFIG.ruleta.fechaVisible === hoy) {
+            document.getElementById('wheel-float').style.display = 'block';
+        }
+        render();
+    }
+
+    window.onload = initApp;
+
+    function fixImgUrl(id) {
+        if(!id || id === "") return '';
+        if(id.includes('http')) return id;
+        return `https://drive.google.com/thumbnail?id=${id}&sz=w1000`;
+    }
+
+    function render() {
+        const grid = document.getElementById('grid');
+        grid.innerHTML = '';
+        const ocultos = CONFIG.productosOcultos || [];
+        CONFIG.productos
+            .filter(p => p.cat === cat && !ocultos.includes(p.id))
+            .forEach(p => {
+                const precio = moneda === 'CUP' ? p.precioCUP : p.precioUSD;
+                grid.innerHTML += `
+                    <div class="card">
+                        <div class="id-badge">ID: ${p.id}</div>
+                        <div class="img-container" style="height:120px;" onclick="openGallery(${p.id})">
+                            <img src="${fixImgUrl(p.img)}" onload="this.style.display='block'">
+                        </div>
+                        <h4 style="margin:12px 0 5px 0; font-size:14px; height:35px; overflow:hidden;">${p.nombre}</h4>
+                        <div style="color:var(--primary); font-weight:900; margin-bottom:10px;">${precio.toFixed(2)} ${moneda}</div>
+                        <input type="number" id="qty_${p.id}" value="1" min="1" style="width:50px; padding:5px; border:1px solid #ddd; border-radius:5px; text-align:center; margin-bottom:10px;">
+                        <button class="btn-main" onclick="addToCart(${p.id})" style="padding:10px; font-size:12px; margin-top:0;">AGREGAR</button>
+                    </div>`;
+        });
+        updateCartUI();
+    }
+
+    function addToCart(id) {
+        const p = CONFIG.productos.find(x => x.id === id);
+        const qty = parseInt(document.getElementById(`qty_${id}`).value) || 1;
+        const precio = moneda === 'CUP' ? p.precioCUP : p.precioUSD;
+        const exist = cart.find(x => x.id === id && x.moneda === moneda);
+        if(exist) exist.qty += qty;
+        else cart.push({ id, nombre: p.nombre, qty: qty, precio, moneda });
+        updateCartUI();
+    }
+
+    function updateCartUI() {
+        const items = cart.filter(x => x.moneda === moneda);
+        const sub = items.reduce((acc, x) => acc + (x.precio * x.qty), 0);
+        const dom = document.getElementById('check-domicilio').checked ? CONFIG.costoDomicilio[moneda] : 0;
+        const total = sub + dom;
+        document.getElementById('cart-total-float').innerText = total.toFixed(2);
+        document.getElementById('cart-final').innerText = total.toFixed(2);
+        document.getElementById('dom-cost').innerText = CONFIG.costoDomicilio[moneda] + ' ' + moneda;
+        document.querySelectorAll('.cur-lbl').forEach(e => e.innerText = moneda);
+    }
+
+    function openCart() {
+        const items = cart.filter(x => x.moneda === moneda);
+        const list = document.getElementById('cart-list');
+        list.innerHTML = items.length === 0 ? "<p style='text-align:center'>Vacío 🧺</p>" : items.map((i, idx) => `
+            <div class="cart-item">
+                <div style="font-size:14px;"><b>${i.nombre}</b><br><small>${i.qty} x ${i.precio.toFixed(2)}</small></div>
+                <div style="text-align:right">
+                    <div style="font-weight:bold">${(i.precio * i.qty).toFixed(2)}</div>
+                    <span style="color:red; font-size:11px; cursor:pointer" onclick="removeItem(${idx})">Eliminar</span>
+                </div>
+            </div>`).join('');
+        document.getElementById('modal-cart').style.display = 'block';
+    }
+
+    function removeItem(idx) {
+        const items = cart.filter(x => x.moneda === moneda);
+        cart.splice(cart.indexOf(items[idx]), 1);
+        openCart(); updateCartUI();
+    }
+
+    function openGallery(prodId) {
+        const p = CONFIG.productos.find(x => x.id === prodId);
+        const mainImg = document.getElementById('img-zoomed');
+        const gallery = document.getElementById('zoom-gallery');
+        mainImg.src = fixImgUrl(p.img);
+        gallery.innerHTML = '';
+        [p.img, p.img2, p.img3].filter(i => i).forEach((id, idx) => {
+            const t = document.createElement('img');
+            t.src = fixImgUrl(id);
+            t.className = 'thumb' + (idx===0?' active':'');
+            t.onclick = () => { 
+                mainImg.src = fixImgUrl(id); 
+                document.querySelectorAll('.thumb').forEach(e=>e.classList.remove('active')); 
+                t.classList.add('active'); 
+            };
+            gallery.appendChild(t);
+        });
+        document.getElementById('modal-img-zoom').style.display = 'block';
+    }
+
+    function openWheel() { document.getElementById('modal-wheel').style.display = 'block'; }
+    
+    function spinWheel() {
+        // --- INICIO DE LA MODIFICACIÓN PARA TI ---
+        // Creamos una clave única que incluye la fecha visible del config.
+        // Si cambias la fecha en config.js, esta clave cambia y los intentos vuelven a 0.
+        const storageKey = 'ruleta_intentos_' + CONFIG.ruleta.fechaVisible; 
+        
+        const u = parseInt(localStorage.getItem(storageKey) || 0);
+        if(u >= CONFIG.ruleta.intentosMaximos) return alert("Intentos agotados por hoy.");
+        // --- FIN DE LA MODIFICACIÓN ---
+        
+        const btn = document.getElementById('btn-spin');
+        const img = document.getElementById('wheel-img');
+        btn.disabled = true; img.classList.add('spinning');
+        new Audio(CONFIG.ruleta.sonidoUrl).play().catch(()=>{});
+
+        setTimeout(() => {
+            img.classList.remove('spinning');
+            
+            // Guardamos el nuevo intento en la clave única de la fecha
+            localStorage.setItem(storageKey, u + 1);
+            
+            const h = new Date().getHours();
+            if(h >= CONFIG.ruleta.horaInicio && h <= CONFIG.ruleta.horaFin) {
+                closeModal('modal-wheel');
+                document.getElementById('win-prize-name').innerText = CONFIG.ruleta.premioNombre;
+                document.getElementById('win-code-text').innerText = CONFIG.ruleta.codigoVerificacion;
+                document.getElementById('modal-winner').style.display = 'block';
+            } else {
+                alert("¡Casi lo logras! Inténtalo de nuevo.");
+                closeModal('modal-wheel');
+                btn.disabled = false;
+            }
+        }, 3000);
+    }
+
+    function openCheckout(type) {
+        const sub = cart.filter(x => x.moneda === moneda).reduce((a, b) => a + (b.precio * b.qty), 0);
+        if (type === 'order' && sub < CONFIG.minimoCompra[moneda]) return alert("Pedido mínimo: " + CONFIG.minimoCompra[moneda] + " " + moneda);
+
+        flowType = type;
+        closeModal('modal-cart'); closeModal('modal-winner');
+        document.getElementById('date-group').style.display = type === 'winner' ? 'none' : 'block';
+        
+        if(type === 'order') {
+            const now = new Date();
+            const input = document.getElementById('f-date');
+
+            let fechaInicio = new Date(now);
+            if(now.getHours() >= 12) {
+                fechaInicio.setDate(fechaInicio.getDate() + 1);
+            }
+
+            let fechaFin = new Date(now);
+            fechaFin.setDate(fechaFin.getDate() + 30);
+
+            const formatear = (d) => {
+                const year = d.getFullYear();
+                const month = String(d.getMonth() + 1).padStart(2, '0');
+                const day = String(d.getDate()).padStart(2, '0');
+                return `${year}-${month}-${day}`;
+            };
+
+            input.min = formatear(fechaInicio);
+            input.max = formatear(fechaFin);
+            input.value = input.min; 
+        }
+        
+        document.getElementById('modal-checkout').style.display = 'block';
+    }
+
+    function sendFinal() {
+        const n = document.getElementById('f-name').value.trim();
+        const t = document.getElementById('f-tel').value.trim();
+        const d = document.getElementById('f-dir').value.trim();
+        const f = document.getElementById('f-date').value;
+        if(!n || !t || !d || (flowType==='order' && !f)) return alert("Completa los datos.");
+
+        let texto = "";
+        if(flowType === 'winner') {
+            texto = `♧ *GANADOR DE RIFA* ♧\n\n☆ *Nombre:* ${n}\n☆ *Tel:* ${t}\n☆ *Dir:* ${d}\n♡ *Premio:* ${CONFIG.ruleta.premioNombre}\n● *CÓDIGO:* ${CONFIG.ruleta.codigoVerificacion}`;
+        } else {
+            const listaProds = cart.filter(x => x.moneda === moneda).map(i => `• ${i.nombre} (x${i.qty})`).join('\n');
+            const dom = document.getElementById('check-domicilio').checked ? `\n》 *Domicilio:* Incluido` : "";
+            texto = `◇◇• *NUEVO PEDIDO - VIP* •◇◇\n\n☆ *Cliente:* ${n}\n☆ *Tel:* ${t}\n☆ *Dirección:* ${d}\n☆ *Entrega:* ${f}\n\n♡ *Productos:*\n${listaProds}${dom}\n\n$ *TOTAL:* ${document.getElementById('cart-final').innerText} ${moneda}`;
+        }
+        
+        const url = `https://wa.me/${CONFIG.whatsapp.numero}?text=${encodeURIComponent(texto)}`;
+        window.open(url, '_blank');
+        alert("✅ Redirigiendo a WhatsApp...");
+        location.reload();
+    }
+
+    function setMoneda(m) { moneda = m; document.querySelectorAll('.currency-btn').forEach(b => b.classList.toggle('selected', b.id === 'm-'+m)); render(); }
+    function changeCat(c) { cat = c; document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.id === 'tab-'+c)); render(); }
+    function toggleMenu() { document.getElementById('side-menu').classList.toggle('active'); }
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+</script>
+</body>
+</html>
